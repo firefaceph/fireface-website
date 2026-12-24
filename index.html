@@ -1,60 +1,58 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
+<!DOCTYPE html><html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FIREFACE - Your Face In The Sky</title>
+<title>FIREFACE</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#050510;color:#fff;font-family:Arial;text-align:center}
-.hero{padding:35px 18px 10px}h1{font-size:52px;margin:0;color:#ffb300;text-shadow:0 0 25px #ff5722}
-.sub{font-size:20px}.gold{color:#ffd54f}
-.box{max-width:480px;margin:18px auto;padding:20px;background:#12122b;border:1px solid #ff9800;border-radius:20px}
-input{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:0;font-size:16px}
-button{width:100%;padding:17px;margin:8px 0;border:0;border-radius:14px;background:linear-gradient(90deg,#ff5722,#ffb300);color:#fff;font-size:19px;font-weight:bold}
-canvas{width:100%;max-width:420px;border-radius:18px;background:#000;margin-top:15px}
-.price{display:flex;gap:10px}.price div{flex:1;background:#1b1b3a;padding:15px;border-radius:15px}
-small{color:#bbb}
+body{margin:0;background:#050510;color:#fff;font-family:Arial;text-align:center}
+h1{font-size:48px;color:#ffb300;text-shadow:0 0 25px #ff5722;margin:20px 0 0}
+.box{max-width:480px;margin:15px auto;padding:20px;background:#12122b;border:1px solid #ff9800;border-radius:20px}
+input{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:0;box-sizing:border-box}
+button{width:100%;padding:17px;margin:8px 0;border:0;border-radius:14px;background:linear-gradient(90deg,#ff5722,#ffb300);color:#fff;font-size:18px;font-weight:bold}
+canvas,video{width:100%;max-width:420px;border-radius:18px;background:#000;margin-top:12px}
 </style></head><body>
-<div class="hero"><h1>🎆 FIREFACE</h1>
-<p class="sub"><b>BOOM!</b> Your face in the fireworks!</p>
-<p class="gold">Your Face. In The Sky.</p></div>
-
+<h1>🎆 FIREFACE</h1><p>Your face in the fireworks!</p>
 <div class="box">
-<h2>1. Upload your selfie</h2>
 <input type="file" id="photo" accept="image/*">
-<h2>2. Your name</h2>
-<input id="name" placeholder="Example: Garry">
-<input id="greet" value="Happy New Year 2027!">
-<button onclick="start()">🔥 CREATE MY FIREFACE</button>
+<button onclick="makeVideo()">🎬 CREATE MY VIDEO</button>
+<p id="status">Upload selfie, pindota CREATE</p>
 <canvas id="c" width="720" height="1280"></canvas>
-<button onclick="save()">⬇ SAVE PHOTO</button>
-<button onclick="share()">📤 SHARE TO FRIENDS</button>
-<div class="price"><div><h3>SOLO</h3><h2>₱49</h2></div>
-<div><h3>COUPLE / FAMILY</h3><h2>₱99</h2></div></div>
-<p><small>Demo version. GCash payment coming soon.</small></p>
-</div>
+<video id="v" controls playsinline style="display:none"></video>
+<button id="dl" style="display:none" onclick="download()">⬇ SAVE VIDEO</button>
+<h3>SOLO ₱49 | COUPLE/FAMILY ₱99</h3></div>
+<video id="tpl" src="lv__20261224151227.mp4" playsinline preload="auto" style="display:none"></video>
 <script>
-let img=new Image(),loaded=false,parts=[],t=0;
-photo.onchange=e=>{img.src=URL.createObjectURL(e.target.files[0]);img.onload=()=>loaded=true};
-function boom(){for(let i=0;i<130;i++){let a=Math.random()*6.28,s=2+Math.random()*7;
-parts.push({x:360,y:430,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:70+Math.random()*50,
-col:['#ffb300','#ff5722','#fff176','#ff4081','#40c4ff'][i%5]})}}
-function draw(){let x=c.getContext('2d');x.fillStyle='#030312';x.fillRect(0,0,720,1280);
-for(let i=0;i<90;i++){x.fillStyle='#fff';x.fillRect((i*83)%720,(i*137)%900,2,2)}
-if(t%55==0)boom();
-parts=parts.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l--;
-x.globalAlpha=p.l/100;x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,5,0,7);x.fill()});
-x.globalAlpha=1;
-if(loaded){x.save();x.shadowColor='#ffb300';x.shadowBlur=70;
-x.beginPath();x.arc(360,430,190,0,7);x.clip();
-x.drawImage(img,170,240,380,380);x.restore();
-x.lineWidth=10;x.strokeStyle='#ffb300';x.beginPath();x.arc(360,430,190,0,7);x.stroke()}
-x.textAlign='center';x.fillStyle='#ffb300';x.font='bold 58px Arial';
-x.fillText(greet.value||'Happy New Year!',360,760);
-x.fillStyle='#fff';x.font='bold 76px Arial';x.fillText(name.value||'YOUR NAME',360,860);
-x.font='34px Arial';x.fillStyle='#ffd54f';x.fillText('🎆 FIREFACE 🎆',360,1180);
-t++;requestAnimationFrame(draw)}
-function start(){if(!loaded)return alert('Upload selfie first Brother!');boom();boom()}
-function save(){let a=document.createElement('a');a.download='fireface.png';a.href=c.toDataURL();a.click()}
-async function share(){if(navigator.share)await navigator.share({title:'FIREFACE',text:'BOOM! My face in the fireworks!',url:location.href});
-else alert('Copy link: '+location.href)}
+let img=new Image(),loaded=false,url='';
+photo.onchange=e=>{img.src=URL.createObjectURL(e.target.files[0]);
+img.onload=()=>{loaded=true;status.textContent='✅ Selfie ready! Pindota CREATE'}};
+function draw(){let x=c.getContext('2d');
+if(tpl.readyState>=2)x.drawImage(tpl,0,0,720,1280);
+let t=tpl.currentTime;
+// face fade in 2.2s to 3.2s, cover template face
+let f=Math.max(0,Math.min(1,(t-2.2)/1));
+if(loaded&&f>0){let r=205*(0.7+0.3*f),cx=360,cy=470;
+x.save();x.globalAlpha=f;x.shadowColor='#ffb300';x.shadowBlur=70;
+x.beginPath();x.ellipse(cx,cy,r*.88,r,0,0,7);x.clip();
+let s=Math.max(r*1.76/img.width,r*2/img.height);
+x.drawImage(img,cx-img.width*s/2,cy-img.height*s/2,img.width*s,img.height*s);
+x.restore();
+x.save();x.globalAlpha=f*.9;x.lineWidth=5;x.strokeStyle='#ffca28';
+x.shadowColor='#ffb300';x.shadowBlur=35;
+x.beginPath();x.ellipse(cx,cy,r*.88,r,0,0,7);x.stroke();x.restore()}
+requestAnimationFrame(draw)}
+async function makeVideo(){if(!loaded)return alert('Upload selfie first!');
+status.textContent='🎬 Creating... ayaw i-close';
+tpl.currentTime=0;await tpl.play();
+let stream=c.captureStream(30);
+try{let a=tpl.captureStream().getAudioTracks();
+if(a.length)stream.addTrack(a[0])}catch(e){}
+let mime=MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm';
+let rec=new MediaRecorder(stream,{mimeType:mime}),ch=[];
+rec.ondataavailable=e=>ch.push(e.data);
+rec.onstop=()=>{url=URL.createObjectURL(new Blob(ch,{type:mime}));
+v.src=url;v.style.display='block';dl.style.display='block';
+status.textContent='✅ VIDEO READY! Scroll ubos, play ug SAVE.';v.play()};
+rec.start();
+tpl.onended=()=>setTimeout(()=>rec.stop(),300)}
+function download(){let a=document.createElement('a');a.href=url;
+a.download='fireface-video';a.click()}
 draw();
 </script></body></html>
