@@ -28,7 +28,7 @@ if(tpl.readyState>=2)x.drawImage(tpl,0,0,720,1280);
 let t=tpl.currentTime;
 // face fade in 2.2s to 3.2s, cover template face
 let f=Math.max(0,Math.min(1,(t-2.2)/1));
-if(loaded&&f>0){let r=205*(0.7+0.3*f),cx=360,cy=470;
+if(loaded&&f>0){let r=320*(0.7+0.3*f),cx=360,cy=470;
 x.save();x.globalAlpha=f;x.shadowColor='#ffb300';x.shadowBlur=70;
 x.beginPath();x.ellipse(cx,cy,r*.88,r,0,0,7);x.clip();
 let s=Math.max(r*1.76/img.width,r*2/img.height);
